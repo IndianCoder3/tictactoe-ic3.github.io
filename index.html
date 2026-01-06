@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define CSS Variables for theming - Default Blue */
+        :root {
+            --bg-color: #e3f2fd; /* Light blue */
+            --container-bg: #ffffff;
+            --title-color: #2196f3; /* Blue */
+            --cell-bg: #bbdefb; /* Lighter blue */
+            --cell-hover-bg: #90caf9; /* Slightly darker blue */
+            --xo-color: #0d47a1; /* Darker blue */
+            --message-color: #1976d2; /* Message blue */
+            --button-bg: #64b5f6; /* Medium blue */
+            --button-hover-bg: #2196f3; /* Darker blue */
+            --theme-button-active-border: #2196f3; /* Blue border for active button */
+        }
+
+        /* Red Theme Variables */
+        body.red-theme {
+            --bg-color: #ffebee; /* Light red */
+            --container-bg: #ffffff;
+            --title-color: #f44336; /* Red */
+            --cell-bg: #ffcdd2; /* Lighter red */
+            --cell-hover-bg: #ef9a9a; /* Slightly darker red */
+            --xo-color: #b71c1c; /* Darker red */
+            --message-color: #d32f2f; /* Message red */
+            --button-bg: #e57373; /* Medium red */
+            --button-hover-bg: #f44336; /* Darker red */
+            --theme-button-active-border: #f44336; /* Red border for active button */
+        }
+
+        /* Orange Theme Variables */
+        body.orange-theme {
+            --bg-color: #fff3e0; /* Light orange */
+            --container-bg: #ffffff;
+            --title-color: #ff9800; /* Orange */
+            --cell-bg: #ffe0b2; /* Lighter orange */
+            --cell-hover-bg: #ffcc80; /* Slightly darker orange */
+            --xo-color: #e65100; /* Darker orange */
+            --message-color: #fb8c00; /* Message orange */
+            --button-bg: #ffb74d; /* Medium orange */
+            --button-hover-bg: #ff9800; /* Darker orange */
+            --theme-button-active-border: #ff9800; /* Orange border for active button */
+        }
+
+        /* Yellow Theme Variables */
+        body.yellow-theme {
+            --bg-color: #fffde7; /* Light yellow */
+            --container-bg: #ffffff;
+            --title-color: #ffeb3b; /* Yellow */
+            --cell-bg: #fff9c4; /* Lighter yellow */
+            --cell-hover-bg: #fff59d; /* Slightly darker yellow */
+            --xo-color: #f57f17; /* Darker yellow */
+            --message-color: #fdd835; /* Message yellow */
+            --button-bg: #ffee58; /* Medium yellow */
+            --button-hover-bg: #ffeb3b; /* Darker yellow */
+            --theme-button-active-border: #ffeb3b; /* Yellow border for active button */
+        }
+
+        /* Green Theme Variables */
+        body.green-theme {
+            --bg-color: #e8f5e9; /* Light green */
+            --container-bg: #ffffff;
+            --title-color: #4CAF50; /* Green */
+            --cell-bg: #c8e6c9; /* Lighter green */
+            --cell-hover-bg: #a5d6a7; /* Slightly darker green */
+            --xo-color: #1b5e20; /* Darker green */
+            --message-color: #43a047; /* Message green */
+            --button-bg: #81c784; /* Medium green */
+            --button-hover-bg: #4CAF50; /* Darker green */
+            --theme-button-active-border: #4CAF50; /* Green border for active button */
+        }
+
+        /* Indigo Theme Variables */
+        body.indigo-theme {
+            --bg-color: #e8eaf6; /* Light indigo */
+            --container-bg: #ffffff;
+            --title-color: #3f51b5; /* Indigo */
+            --cell-bg: #c5cae9; /* Lighter indigo */
+            --cell-hover-bg: #9fa8da; /* Slightly darker indigo */
+            --xo-color: #1a237e; /* Darker indigo */
+            --message-color: #3949ab; /* Message indigo */
+            --button-bg: #7986cb; /* Medium indigo */
+            --button-hover-bg: #3f51b5; /* Darker indigo */
+            --theme-button-active-border: #3f51b5; /* Indigo border for active button */
+        }
+
+        /* Violet (Purple) Theme Variables */
+        body.violet-theme {
+            --bg-color: #f3e5f5; /* Light purple */
+            --container-bg: #ffffff;
+            --title-color: #9c27b0; /* Purple */
+            --cell-bg: #e1bee7; /* Lighter purple */
+            --cell-hover-bg: #ce93d8; /* Slightly darker purple */
+            --xo-color: #4a148c; /* Darker purple */
+            --message-color: #8e24aa; /* Message purple */
+            --button-bg: #ba68c8; /* Medium purple */
+            --button-hover-bg: #9c27b0; /* Darker purple */
+            --theme-button-active-border: #9c27b0; /* Purple border for active button */
+        }
+
+        /* Pink Theme Variables (retained for consistency) */
+        body.pink-theme {
+            --bg-color: #fce4ec;
+            --container-bg: #ffffff;
+            --title-color: #e91e63;
+            --cell-bg: #ffe0f0;
+            --cell-hover-bg: #ffcce6;
+            --xo-color: #880e4f;
+            --message-color: #d81b60;
+            --button-bg: #f06292;
+            --button-hover-bg: #e91e63;
+            --theme-button-active-border: #e91e63; /* Pink border for active button */
+        }
+
+
+        /* Custom styles using CSS variables */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            transition: background-color 0.3s ease; /* Smooth theme transition */
+        }
+
+        .game-container {
+            background-color: var(--container-bg);
+            padding: 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 90vw;
+            width: 400px;
+            transition: background-color 0.3s ease; /* Smooth theme transition */
+        }
+
+        .game-title {
+            color: var(--title-color);
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+            transition: color 0.3s ease; /* Smooth theme transition */
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto 1.5rem auto;
+            aspect-ratio: 1 / 1;
+        }
+
+        .cell {
+            width: 100%;
+            height: 100%;
+            background-color: var(--cell-bg);
+            border-radius: 0.75rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out, color 0.3s ease; /* Smooth theme transition */
+            color: var(--xo-color);
+        }
+
+        .cell:hover {
+            background-color: var(--cell-hover-bg);
+            transform: scale(1.02);
+        }
+
+        .cell.occupied {
+            cursor: not-allowed;
+        }
+
+        .message {
+            font-size: 1.5rem;
+            color: var(--message-color);
+            margin-bottom: 1.5rem;
+            min-height: 1.5em;
+            transition: color 0.3s ease; /* Smooth theme transition */
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-button {
+            background-color: var(--button-bg);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            border: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-button:hover {
+            background-color: var(--button-hover-bg);
+            transform: translateY(-2px);
+        }
+
+        /* Modal Styles (for both settings and win popup) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--container-bg);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            position: relative; /* For close button positioning */
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .modal-title {
+            color: var(--title-color);
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .theme-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .theme-button {
+            padding: 0.8rem 1.5rem;
+            border-radius: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            color: white; /* Default text color for theme buttons */
+        }
+
+        .theme-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .theme-button.active {
+            border-color: var(--theme-button-active-border); /* Highlight active theme */
+            box-shadow: 0 0 0 3px var(--theme-button-active-border), 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Specific theme button colors */
+        .theme-red { background-color: #f44336; }
+        .theme-red:hover { background-color: #d32f2f; }
+
+        .theme-orange { background-color: #ff9800; }
+        .theme-orange:hover { background-color: #fb8c00; }
+
+        .theme-yellow { background-color: #ffeb3b; color: #333; } /* Yellow needs darker text */
+        .theme-yellow:hover { background-color: #fdd835; }
+
+        .theme-green { background-color: #4CAF50; }
+        .theme-green:hover { background-color: #43a047; }
+
+        .theme-blue { background-color: #2196f3; }
+        .theme-blue:hover { background-color: #1976d2; }
+
+        .theme-indigo { background-color: #3f51b5; }
+        .theme-indigo:hover { background-color: #3949ab; }
+
+        .theme-violet { background-color: #9c27b0; }
+        .theme-violet:hover { background-color: #8e24aa; }
+
+        .theme-pink { background-color: #e91e63; }
+        .theme-pink:hover { background-color: #d81b60; }
+
+
+        .close-button {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .close-button:hover {
+            color: #666;
+        }
+
+        /* Win Popup Specific Styles */
+        #winMessage {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--title-color); /* Use theme title color for win message */
+            margin-bottom: 1rem;
+        }
+
+        #playAgainButton {
+            background-color: var(--button-bg);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            border: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #playAgainButton:hover {
+            background-color: var(--button-hover-bg);
+            transform: translateY(-2px);
+        }
+
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 1.5rem;
+                border-radius: 1.5rem;
+            }
+            .game-title {
+                font-size: 2rem;
+                margin-bottom: 1rem;
+            }
+            .game-board {
+                gap: 0.5rem;
+                max-width: 280px;
+                margin-bottom: 1rem;
+            }
+            .cell {
+                font-size: 2.5rem;
+            }
+            .message {
+                font-size: 1.2rem;
+                margin-bottom: 1rem;
+            }
+            .action-button {
+                padding: 0.6rem 1.2rem;
+                font-size: 1rem;
+            }
+            .modal-content {
+                padding: 1.5rem;
+            }
+            .modal-title {
+                font-size: 1.5rem;
+            }
+            .theme-options {
+                gap: 0.75rem; /* Reduce gap for smaller screens */
+            }
+            .theme-button {
+                padding: 0.6rem 1rem;
+                font-size: 0.95rem;
+            }
+            #winMessage {
+                font-size: 1.5rem;
+            }
+            #playAgainButton {
+                font-size: 1rem;
+                padding: 0.6rem 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">Tic-Tac-Toe</h1>
+        <div id="message" class="message">Player X's Turn</div>
+        <div class="game-board" id="gameBoard">
+            </div>
+        <div class="action-buttons">
+            <button id="restartButton" class="action-button">Restart Game</button>
+            <button id="settingsButton" class="action-button">Settings</button>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-button" id="closeSettingsModalButton">&times;</button>
+            <h2 class="modal-title">Customize Theme</h2>
+            <div class="theme-options">
+                <button class="theme-button theme-red" data-theme="red">Red Theme</button>
+                <button class="theme-button theme-orange" data-theme="orange">Orange Theme</button>
+                <button class="theme-button theme-yellow" data-theme="yellow">Yellow Theme</button>
+                <button class="theme-button theme-green" data-theme="green">Green Theme</button>
+                <button class="theme-button theme-blue" data-theme="blue">Blue Theme</button>
+                <button class="theme-button theme-indigo" data-theme="indigo">Indigo Theme</button>
+                <button class="theme-button theme-violet" data-theme="violet">Violet Theme</button>
+                <button class="theme-button theme-pink" data-theme="pink">Pink Theme</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="winPopupModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="winMessage" class="modal-title"></h2>
+            <button id="playAgainButton" class="action-button">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state variables
+        let board = ['', '', '', '', '', '', '', '', '']; // Represents the 3x3 board
+        let currentPlayer = 'X'; // Current player, starts with 'X'
+        let gameActive = true; // True if the game is ongoing, false if won or drawn
+
+        // DOM elements
+        const gameBoard = document.getElementById('gameBoard');
+        const messageDisplay = document.getElementById('message');
+        const restartButton = document.getElementById('restartButton');
+        const settingsButton = document.getElementById('settingsButton');
+        const settingsModal = document.getElementById('settingsModal');
+        const closeSettingsModalButton = document.getElementById('closeSettingsModalButton'); // Renamed for clarity
+        const themeButtons = document.querySelectorAll('.theme-button');
+        const body = document.body; // Reference to the body element for theme class
+
+        // Win Popup elements
+        const winPopupModal = document.getElementById('winPopupModal');
+        const winMessageDisplay = document.getElementById('winMessage');
+        const playAgainButton = document.getElementById('playAgainButton');
+
+
+        // Winning combinations for Tic-Tac-Toe
+        const winningConditions = [
+            [0, 1, 2], // Top row
+            [3, 4, 5], // Middle row
+            [6, 7, 8], // Bottom row
+            [0, 3, 6], // Left column
+            [1, 4, 7], // Middle column
+            [2, 5, 8], // Right column
+            [0, 4, 8], // Diagonal from top-left
+            [2, 4, 6]  // Diagonal from top-right
+        ];
+
+        /**
+         * Initializes the game board by creating 9 cells and attaching event listeners.
+         */
+        function initializeBoard() {
+            gameBoard.innerHTML = ''; // Clear any existing cells
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell', 'flex', 'justify-center', 'items-center', 'rounded-xl', 'cursor-pointer', 'text-5xl', 'font-bold');
+                cell.dataset.cellIndex = i; // Store the cell's index
+                cell.addEventListener('click', handleCellClick); // Add click listener
+                gameBoard.appendChild(cell);
+            }
+            displayMessage(`Player ${currentPlayer}'s Turn`); // Initial message
+        }
+
+        /**
+         * Handles a click event on a game cell.
+         * @param {Event} event The click event object.
+         */
+        function handleCellClick(event) {
+            const clickedCell = event.target;
+            const clickedCellIndex = parseInt(clickedCell.dataset.cellIndex);
+
+            // If the cell is already occupied or the game is not active, do nothing
+            if (board[clickedCellIndex] !== '' || !gameActive) {
+                return;
+            }
+
+            // Update the board array and the cell's content
+            board[clickedCellIndex] = currentPlayer;
+            clickedCell.innerHTML = currentPlayer;
+            clickedCell.classList.add('occupied'); // Add class to prevent further clicks
+
+            checkForWin(); // Check if the current move resulted in a win or draw
+            switchPlayer(); // Switch to the next player
+        }
+
+        /**
+         * Switches the current player from 'X' to 'O' or vice versa.
+         * Updates the message display.
+         */
+        function switchPlayer() {
+            if (gameActive) { // Only switch if the game is still active
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                displayMessage(`Player ${currentPlayer}'s Turn`);
+            }
+        }
+
+        /**
+         * Checks if the current board state results in a win or a draw.
+         * Updates gameActive and message display accordingly.
+         */
+        function checkForWin() {
+            let roundWon = false;
+            // Iterate through all winning conditions
+            for (let i = 0; i < winningConditions.length; i++) {
+                const winCondition = winningConditions[i];
+                // Get the values from the board for the current winning condition
+                let a = board[winCondition[0]];
+                let b = board[winCondition[1]];
+                let c = board[winCondition[2]];
+
+                // If any of the cells are empty, continue to the next condition
+                if (a === '' || b === '' || c === '') {
+                    continue;
+                }
+                // If all three cells match, a player has won
+                if (a === b && b === c) {
+                    roundWon = true;
+                    break; // Exit the loop as a win is found
+                }
+            }
+
+            if (roundWon) {
+                gameActive = false; // End the game
+                showWinPopup(`Player ${currentPlayer} Wins!`); // Show win popup
+                return;
+            }
+
+            // If no one has won and there are no empty cells, it's a draw
+            let roundDraw = !board.includes('');
+            if (roundDraw) {
+                gameActive = false; // End the game
+                showWinPopup('It\'s a Draw!'); // Show draw popup
+                return;
+            }
+        }
+
+        /**
+         * Resets the game to its initial state.
+         */
+        function handleRestartGame() {
+            board = ['', '', '', '', '', '', '', '', '']; // Clear the board
+            currentPlayer = 'X'; // Reset current player to 'X'
+            gameActive = true; // Set game to active
+            displayMessage(`Player ${currentPlayer}'s Turn`); // Update message
+
+            // Clear all cell contents and remove 'occupied' class
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.innerHTML = '';
+                cell.classList.remove('occupied');
+            });
+            closeWinPopup(); // Close the win/draw popup if open
+        }
+
+        /**
+         * Updates the text content of the message display element.
+         * @param {string} message The message to display.
+         */
+        function displayMessage(message) {
+            messageDisplay.textContent = message;
+        }
+
+        /**
+         * Opens the settings modal.
+         */
+        function openSettingsModal() {
+            settingsModal.classList.add('show');
+            updateActiveThemeButton(); // Highlight the current active theme
+        }
+
+        /**
+         * Closes the settings modal.
+         */
+        function closeSettingsModal() {
+            settingsModal.classList.remove('show');
+        }
+
+        /**
+         * Shows the win/draw popup with a custom message.
+         * @param {string} message The message to display in the popup.
+         */
+        function showWinPopup(message) {
+            winMessageDisplay.textContent = message;
+            winPopupModal.classList.add('show');
+        }
+
+        /**
+         * Closes the win/draw popup.
+         */
+        function closeWinPopup() {
+            winPopupModal.classList.remove('show');
+        }
+
+        /**
+         * Applies the selected theme to the body.
+         * @param {string} themeName The name of the theme (e.g., 'blue', 'pink', 'red', etc.).
+         */
+        function applyTheme(themeName) {
+            // Remove existing theme classes
+            const themes = ['blue-theme', 'pink-theme', 'red-theme', 'orange-theme', 'yellow-theme', 'green-theme', 'indigo-theme', 'violet-theme'];
+            themes.forEach(themeClass => body.classList.remove(themeClass));
+
+            // Add the new theme class if it's not the default blue (which is the root style)
+            if (themeName !== 'blue') {
+                body.classList.add(`${themeName}-theme`);
+            }
+            // Save the selected theme to localStorage
+            localStorage.setItem('ticTacToeTheme', themeName);
+            updateActiveThemeButton();
+        }
+
+        /**
+         * Loads the theme from localStorage on page load.
+         */
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('ticTacToeTheme');
+            if (savedTheme) {
+                applyTheme(savedTheme);
+            } else {
+                applyTheme('blue'); // Default to blue if no theme is saved
+            }
+        }
+
+        /**
+         * Updates the active state of theme buttons in the settings modal.
+         */
+        function updateActiveThemeButton() {
+            const currentTheme = localStorage.getItem('ticTacToeTheme') || 'blue';
+            themeButtons.forEach(button => {
+                if (button.dataset.theme === currentTheme) {
+                    button.classList.add('active');
+                } else {
+                    button.classList.remove('active');
+                }
+            });
+        }
+
+        // Event listeners
+        restartButton.addEventListener('click', handleRestartGame);
+        settingsButton.addEventListener('click', openSettingsModal);
+        closeSettingsModalButton.addEventListener('click', closeSettingsModal); // Corrected ID
+        settingsModal.addEventListener('click', (event) => {
+            // Close modal if clicking outside the content
+            if (event.target === settingsModal) {
+                closeSettingsModal();
+            }
+        });
+
+        playAgainButton.addEventListener('click', handleRestartGame); // Play Again button restarts game
+
+        themeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const selectedTheme = button.dataset.theme;
+                applyTheme(selectedTheme);
+            });
+        });
+
+        // Initialize the board and load theme when the window loads
+        window.onload = () => {
+            initializeBoard();
+            loadTheme();
+        };
+
+    </script>
+</body>
+</html>
